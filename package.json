@@ -1,0 +1,20 @@
+{
+  "name": "patch-synth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "serve": "node scripts/serve.mjs",
+    "qa": "node scripts/qa.mjs",
+    "qa:video": "node scripts/qa-video.mjs",
+    "record": "node scripts/record.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.52.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

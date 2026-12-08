@@ -1,0 +1,2175 @@
+:root {
+  --font-sans: 'Inter', 'SF Pro Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bg-desk: #111419;
+  --bg-desk-edge: #07090c;
+  --rail-silver: #aeb5bf;
+  --rail-dark: #434952;
+  --text-light: #eff2f7;
+  --text-muted: #9aa4b3;
+  --text-dark: #151921;
+  --text-dark-muted: #454d5b;
+  --accent-amber: #e8a836;
+  --accent-teal: #34d6b2;
+  --accent-coral: #e5543d;
+  --accent-blue: #4d9af2;
+
+  /* 100% offline deterministic procedural inline SVG textures */
+  --tex-brushed-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='64'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.85' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='64' filter='url(%23b)' opacity='0.075'/%3E%3C/svg%3E");
+  --tex-brushed-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='64'%3E%3Cfilter id='bl'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.88' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='64' filter='url(%23bl)' opacity='0.095'/%3E%3C/svg%3E");
+  --tex-walnut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14 0.011' numOctaves='4' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.08 0 0.35 0 0 0.03 0 0 0.17 0 0.01 0 0 0 0.36 0'/%3E%3C/filter%3E%3Crect width='64' height='260' filter='url(%23w)'/%3E%3C/svg%3E");
+  --tex-desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23d)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    var(--tex-desk),
+    radial-gradient(ellipse 68% 42% at 50% 4%, rgba(255, 224, 172, 0.095) 0%, rgba(190, 212, 238, 0.035) 38%, transparent 72%),
+    radial-gradient(ellipse at 50% 38%, #1e232c 0%, var(--bg-desk) 56%, var(--bg-desk-edge) 100%);
+  color: var(--text-light);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Fixed 1920x1080 studio coordinate stage scaled crisply to fit any viewport */
+.ps-stage {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  transform-origin: center center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 64% 38% at 50% 4%, rgba(255, 226, 178, 0.075) 0%, transparent 70%),
+    radial-gradient(ellipse 84% 70% at 50% 52%, rgba(28, 34, 44, 0.42) 0%, rgba(8, 10, 14, 0.72) 100%);
+}
+
+/* Subtle warm overhead studio bench lamp grazing falloff across entire rig */
+.ps-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 24% at 50% 6%, rgba(255, 232, 192, 0.075) 0%, transparent 76%),
+    radial-gradient(ellipse 98% 92% at 50% 50%, transparent 78%, rgba(0, 0, 0, 0.18) 100%);
+  pointer-events: none;
+  z-index: 38;
+}
+
+/* ---- Top Studio Console Toolbar ---- */
+.ps-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background:
+    var(--tex-brushed-dark),
+    linear-gradient(180deg, rgba(28, 32, 40, 0.96) 0%, rgba(16, 19, 25, 0.95) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 248, 236, 0.08);
+  z-index: 40;
+}
+
+.ps-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.ps-brand-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: #f6f8fb;
+  text-shadow: 0 1px 10px rgba(255, 224, 174, 0.14);
+}
+
+.ps-brand-series {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: #9ba5b5;
+}
+
+.ps-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ps-control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-tool-btn,
+.ps-tool-select {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #272c36 0%, #1c2028 100%);
+  color: var(--text-light);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ps-tool-btn:hover,
+.ps-tool-select:hover {
+  background: linear-gradient(180deg, #323946 0%, #242933 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.ps-tool-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ps-tool-select {
+  padding-right: 26px;
+}
+
+.ps-power-btn {
+  border-color: rgba(232, 168, 54, 0.5);
+  background: linear-gradient(180deg, #312a1f 0%, #211c15 100%);
+  color: #f8daa0;
+}
+
+.ps-power-btn.is-on {
+  border-color: rgba(54, 218, 182, 0.68);
+  background: linear-gradient(180deg, #173830 0%, #0f2621 100%);
+  color: #8affdf;
+  box-shadow: 0 0 14px rgba(52, 214, 178, 0.22), inset 0 1px 0 rgba(160, 255, 232, 0.16);
+}
+
+.ps-power-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7c6232;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.ps-power-btn.is-on .ps-power-dot {
+  background: #52ffcf;
+  box-shadow: 0 0 10px rgba(82, 255, 207, 0.9);
+}
+
+.ps-status-toast {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: 6px;
+  background: rgba(14, 18, 24, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f0f4fa;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 60;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  transition: opacity 180ms ease-out;
+}
+
+.ps-status-toast.is-visible {
+  opacity: 1;
+}
+
+/* ---- Camera & Rack Case Layer ---- */
+.ps-camera-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 960px 546px;
+  will-change: transform;
+}
+
+/* Machined American Walnut & Brushed Anodized Aluminum Studio Skiff Case */
+.ps-rack-case {
+  position: absolute;
+  left: 108px;
+  top: 82px;
+  width: 1704px;
+  height: 876px;
+  border-radius: 14px;
+  background: #0c0e13;
+  box-shadow:
+    0 36px 84px rgba(0, 0, 0, 0.84),
+    0 12px 26px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 246, 230, 0.08),
+    inset 0 1px 0 rgba(255, 248, 232, 0.22);
+  overflow: hidden;
+}
+
+/* Warm bench-lamp catchlight across top chamfer of skiff case */
+.ps-rack-case::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 32px;
+  right: 32px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 232, 194, 0.08) 0%,
+    rgba(255, 238, 208, 0.34) 50%,
+    rgba(255, 232, 194, 0.08) 100%
+  );
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Dark American Walnut Side Cheeks with Procedural Grain & Chamfered Bevel Highlights */
+.ps-cheek {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  background:
+    var(--tex-walnut),
+    repeating-linear-gradient(
+      90deg,
+      rgba(16, 7, 2, 0.24) 0px,
+      rgba(16, 7, 2, 0.24) 1.5px,
+      rgba(128, 78, 42, 0.09) 1.5px,
+      rgba(128, 78, 42, 0.09) 4px,
+      transparent 4px,
+      transparent 9px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 214, 162, 0.22) 0%,
+      rgba(255, 200, 140, 0.06) 16%,
+      transparent 35%,
+      rgba(0, 0, 0, 0.22) 82%,
+      rgba(0, 0, 0, 0.48) 100%
+    ),
+    linear-gradient(
+      180deg,
+      #6a4228 0%,
+      #4c2d19 24%,
+      #5d3820 50%,
+      #3f2414 78%,
+      #4f2f1b 100%
+    );
+  box-shadow:
+    inset 0 2px 3px rgba(255, 224, 180, 0.22),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.65);
+  z-index: 4;
+}
+
+.ps-cheek-left {
+  left: 0;
+  border-right: 2px solid #1d1007;
+  box-shadow:
+    inset 2px 0 3px rgba(255, 222, 178, 0.24),
+    inset -3px 0 7px rgba(0, 0, 0, 0.58),
+    inset 0 2px 3px rgba(255, 224, 180, 0.22),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.65);
+}
+
+.ps-cheek-right {
+  right: 0;
+  border-left: 2px solid #1d1007;
+  box-shadow:
+    inset -2px 0 3px rgba(255, 222, 178, 0.16),
+    inset 3px 0 7px rgba(0, 0, 0, 0.62),
+    inset 0 2px 3px rgba(255, 224, 180, 0.22),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.65);
+}
+
+/* Brushed Anodized Skiff Frame & Extruded Eurorack Rails */
+.ps-case-frame {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #272c35 0%, #161920 50%, #1c2028 100%);
+  border-left: 20px solid #222730;
+  border-right: 20px solid #222730;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+.ps-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background:
+    var(--tex-brushed-light),
+    linear-gradient(
+      180deg,
+      #dde2ea 0%,
+      #b6beca 18%,
+      #848d9b 44%,
+      #59616d 50%,
+      #a8b0bc 72%,
+      #6a727e 92%,
+      #424852 100%
+    );
+  border-top: 1px solid rgba(255, 252, 245, 0.62);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.78);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+}
+
+/* Machined recessed T-slot track with M3 sliding threaded nut inserts every 80px */
+.ps-rail::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 8px;
+  height: 8px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #1a1e24 0px,
+      #1a1e24 28px,
+      #67707d 28px,
+      #9ea7b4 31px,
+      #12151a 33px,
+      #12151a 37px,
+      #9ea7b4 39px,
+      #67707d 42px,
+      #1a1e24 42px,
+      #1a1e24 80px
+    );
+  border-radius: 3px;
+  border-top: 1px solid rgba(0, 0, 0, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.88);
+}
+
+.ps-rail-top {
+  top: 2px;
+}
+
+.ps-rail-mid {
+  top: 427px;
+}
+
+.ps-rail-bot {
+  bottom: 2px;
+}
+
+/* Open Empty Rack Backplane (visible when rack is empty at demo start!) */
+.ps-bay-backplane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 402px;
+  background:
+    var(--tex-desk),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 12%, transparent 88%, rgba(0, 0, 0, 0.35) 100%),
+    radial-gradient(ellipse at 50% 48%, #161b23 0%, #0d1016 74%, #090b10 100%);
+  background-size: 180px 180px, 80px 100%, 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 16px 32px rgba(0, 0, 0, 0.82),
+    inset 0 -14px 26px rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ps-bay-row0 {
+  top: 25px;
+}
+
+.ps-bay-row1 {
+  top: 449px;
+}
+
+/* Architectural Eurorack Power Distribution PCB Busboard inside empty bay */
+.ps-busboard {
+  width: 82%;
+  height: 58px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 10px,
+      rgba(68, 162, 126, 0.09) 10px,
+      rgba(68, 162, 126, 0.09) 11px
+    ),
+    linear-gradient(180deg, #13251f 0%, #0d1915 60%, #091310 100%);
+  border: 1px solid rgba(78, 178, 142, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 36px;
+  position: relative;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(120, 224, 186, 0.12),
+    inset 0 2px 10px rgba(0, 0, 0, 0.72);
+}
+
+.ps-busboard::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #44e6b2;
+  box-shadow:
+    0 0 7px rgba(68, 230, 178, 0.85),
+    0 -10px 0 #f2b441,
+    0 -10px 6px rgba(242, 180, 65, 0.72),
+    0 10px 0 #4d9af2,
+    0 10px 6px rgba(77, 154, 242, 0.72);
+  opacity: 0.72;
+}
+
+.ps-bus-header {
+  width: 46px;
+  height: 20px;
+  border-radius: 3px;
+  background-color: #080a0e;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-image: radial-gradient(circle, #deb35c 1.5px, transparent 1.7px);
+  background-size: 8px 8px;
+  background-position: 3px 2px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(0, 0, 0, 0.9);
+  opacity: 0.78;
+}
+
+.ps-bus-label {
+  position: absolute;
+  bottom: 14px;
+  right: 22px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(164, 178, 198, 0.34);
+}
+
+/* ---- Modules Container ---- */
+.ps-modules-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.ps-module {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 10px;
+  border-left: 1px solid rgba(255, 252, 244, 0.18);
+  border-top: 1px solid rgba(255, 250, 238, 0.24);
+  border-right: 1px solid rgba(0, 0, 0, 0.88);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 236, 0.14),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.62),
+    0 10px 24px rgba(0, 0, 0, 0.42);
+  pointer-events: auto;
+  will-change: transform;
+  transform-origin: center center;
+  overflow: visible;
+}
+
+.ps-module.is-dragging-mod {
+  z-index: 25;
+  box-shadow:
+    0 28px 54px rgba(0, 0, 0, 0.78),
+    0 0 0 2px var(--mod-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Procedural Brushed Anodized Metal Finishes (100% inline CSS/SVG, zero external images) */
+.ps-module.finish-graphite {
+  background:
+    var(--tex-brushed-dark),
+    linear-gradient(180deg, rgba(255, 242, 222, 0.055) 0%, transparent 26%, rgba(0, 0, 0, 0.16) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      rgba(0, 0, 0, 0.028) 1px,
+      rgba(0, 0, 0, 0.028) 3px
+    ),
+    linear-gradient(168deg, #292e38 0%, #1d2129 48%, #15181f 100%);
+  color: #eff2f7;
+}
+
+.ps-module.finish-titanium {
+  background:
+    var(--tex-brushed-light),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.34) 0%, transparent 32%, rgba(28, 36, 48, 0.12) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.11) 0px,
+      rgba(255, 255, 255, 0.11) 1px,
+      rgba(20, 26, 36, 0.025) 1px,
+      rgba(20, 26, 36, 0.025) 3px
+    ),
+    linear-gradient(166deg, #e3e7ed 0%, #cbd1da 50%, #b7bfc9 100%);
+  color: var(--text-dark);
+  border-left-color: rgba(255, 255, 255, 0.78);
+  border-top-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 1px 0 0 rgba(255, 255, 255, 0.45),
+    inset -1px 0 0 rgba(30, 38, 48, 0.32),
+    inset 0 -1px 0 rgba(24, 30, 38, 0.42),
+    0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.ps-module.finish-slate {
+  background:
+    var(--tex-brushed-dark),
+    linear-gradient(180deg, rgba(236, 246, 255, 0.055) 0%, transparent 28%, rgba(0, 0, 0, 0.18) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.016) 0px,
+      rgba(255, 255, 255, 0.016) 1px,
+      rgba(0, 0, 0, 0.028) 1px,
+      rgba(0, 0, 0, 0.028) 3px
+    ),
+    linear-gradient(168deg, #243340 0%, #1a2630 50%, #121c25 100%);
+  color: #edf3f9;
+}
+
+.ps-module.finish-bronze {
+  background:
+    var(--tex-brushed-dark),
+    linear-gradient(180deg, rgba(255, 224, 182, 0.065) 0%, transparent 30%, rgba(0, 0, 0, 0.2) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 232, 200, 0.015) 0px,
+      rgba(255, 232, 200, 0.015) 1px,
+      rgba(0, 0, 0, 0.03) 1px,
+      rgba(0, 0, 0, 0.03) 3px
+    ),
+    linear-gradient(168deg, #352b23 0%, #27201a 50%, #1c1612 100%);
+  color: #f4eee6;
+}
+
+.ps-module.finish-obsidian {
+  background:
+    var(--tex-brushed-dark),
+    linear-gradient(180deg, rgba(226, 242, 255, 0.045) 0%, transparent 26%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      rgba(0, 0, 0, 0.032) 1px,
+      rgba(0, 0, 0, 0.032) 3px
+    ),
+    linear-gradient(168deg, #1d2229 0%, #13161c 54%, #0d1015 100%);
+  color: #eff3f9;
+}
+
+.ps-module.finish-crimson {
+  background:
+    var(--tex-brushed-dark),
+    linear-gradient(180deg, rgba(255, 206, 188, 0.075) 0%, transparent 30%, rgba(0, 0, 0, 0.24) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 212, 200, 0.016) 0px,
+      rgba(255, 212, 200, 0.016) 1px,
+      rgba(0, 0, 0, 0.032) 1px,
+      rgba(0, 0, 0, 0.032) 3px
+    ),
+    linear-gradient(168deg, #3b1d20 0%, #2a1417 50%, #1d0d10 100%);
+  color: #f8efef;
+  border-top-color: rgba(255, 198, 184, 0.28);
+  border-left-color: rgba(255, 196, 182, 0.2);
+}
+
+/* Compact 3U modules (240px wide): tight edge padding so knobs & jacks breathe cleanly */
+.ps-module[data-module-type="drm"],
+.ps-module[data-module-type="dly"],
+.ps-module[data-module-type="rev"] {
+  padding: 12px 11px 10px;
+}
+
+.ps-module[data-module-type="mix"] {
+  padding: 12px 9px 10px;
+}
+
+.ps-module[data-module-type="drm"] .ps-mod-header,
+.ps-module[data-module-type="dly"] .ps-mod-header,
+.ps-module[data-module-type="rev"] .ps-mod-header,
+.ps-module[data-module-type="mix"] .ps-mod-header {
+  padding: 2px 12px 7px;
+}
+
+/* Corner M3 Counterbored Machined Hex Screws */
+.ps-screw {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 30%, #eef2f7 0%, #99a2b0 42%, #555d69 78%, #2e333c 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.78),
+    0 0 0 1.5px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ps-screw::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  background: #1b1f27;
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  transform: translate(-50%, -50%) rotate(15deg);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.9);
+}
+
+.ps-screw-tl { top: 6px; left: 7px; }
+.ps-screw-tr { top: 6px; right: 7px; }
+.ps-screw-bl { bottom: 6px; left: 7px; }
+.ps-screw-br { bottom: 6px; right: 7px; }
+
+/* Module Draggable Header */
+.ps-mod-header {
+  padding: 2px 14px 7px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.36);
+  cursor: grab;
+  position: relative;
+}
+
+.ps-mod-header:active {
+  cursor: grabbing;
+}
+
+.finish-titanium .ps-mod-header {
+  border-bottom-color: rgba(20, 24, 30, 0.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ps-mod-id {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ps-mod-code {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--mod-accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--mod-accent) 28%, transparent);
+}
+
+.finish-titanium .ps-mod-code {
+  color: #151921;
+  text-shadow: none;
+}
+
+.ps-mod-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ps-mod-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  opacity: 0.68;
+  margin-top: 1px;
+}
+
+.ps-mod-remove {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  opacity: 0.48;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 140ms ease-out, background-color 140ms ease-out;
+}
+
+.ps-mod-remove:hover {
+  opacity: 1;
+  background: rgba(227, 82, 59, 0.24);
+}
+
+/* Module Body */
+.ps-mod-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 6px;
+  min-height: 0;
+}
+
+.ps-body-vcf {
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.ps-body-out {
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.ps-knob-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+/* ---- Tactile Machined Aluminum Knob ---- */
+.ps-knob-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+}
+
+.ps-body-vcf .ps-knob-wrap {
+  gap: 2px;
+}
+
+.ps-knob-dial {
+  cursor: ns-resize;
+  position: relative;
+  border-radius: 50%;
+  outline: none;
+  touch-action: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.36));
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ps-knob-dial:hover {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.52));
+}
+
+.ps-knob-wrap.is-dragging .ps-knob-dial,
+.ps-knob-dial:focus-visible {
+  transform: scale(1.06);
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.62));
+}
+
+.ps-knob-dial:focus-visible {
+  box-shadow: 0 0 0 2px var(--mod-accent);
+}
+
+.ps-knob-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.ps-knob-tick.minor {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.0;
+}
+
+.ps-knob-tick.mid {
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 1.4;
+}
+
+.ps-knob-tick.major {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 2.0;
+}
+
+.finish-titanium .ps-knob-tick.minor {
+  stroke: rgba(20, 24, 32, 0.22);
+}
+
+.finish-titanium .ps-knob-tick.mid {
+  stroke: rgba(20, 24, 32, 0.42);
+}
+
+.finish-titanium .ps-knob-tick.major {
+  stroke: rgba(16, 20, 28, 0.82);
+}
+
+.ps-knob-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.88;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.finish-titanium .ps-knob-label {
+  color: #1c212b;
+  opacity: 0.92;
+}
+
+/* Bold High-Contrast Floating Studio Readout Tooltip */
+.ps-knob-tooltip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #101620 0%, #090d14 100%);
+  border: 1.5px solid var(--mod-accent);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 45;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.82),
+    0 0 14px color-mix(in srgb, var(--mod-accent) 34%, transparent);
+  transition: opacity 130ms ease-out, transform 130ms ease-out;
+}
+
+.ps-knob-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px 5px 0 5px;
+  border-style: solid;
+  border-color: var(--mod-accent) transparent transparent transparent;
+}
+
+.ps-body-vcf .ps-knob-tooltip {
+  bottom: calc(100% + 4px);
+  padding: 4px 10px;
+  font-size: 14.5px;
+}
+
+.ps-knob-wrap:hover .ps-knob-tooltip,
+.ps-knob-wrap.is-dragging .ps-knob-tooltip,
+.ps-knob-wrap.tip-forced .ps-knob-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Segmented Hardware Selectors ---- */
+.ps-select-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ps-select-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  opacity: 0.76;
+}
+
+.ps-seg-group {
+  display: inline-flex;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(7, 9, 13, 0.68);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.finish-titanium .ps-seg-group {
+  border-color: rgba(20, 24, 30, 0.34);
+  background: rgba(24, 28, 36, 0.14);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.ps-seg-btn {
+  border: 0;
+  padding: 4.5px 7.5px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: background-color 140ms ease-out, color 140ms ease-out, opacity 140ms ease-out;
+}
+
+.ps-seg-btn:hover {
+  opacity: 0.96;
+}
+
+.ps-seg-btn.is-active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mod-accent) 95%, #ffffff 10%) 0%, var(--mod-accent) 100%);
+  color: #0c0f15;
+  opacity: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* ---- VCF-1 Real-Time Live Filter Frequency Response Display ---- */
+.ps-vcf-display {
+  position: relative;
+  height: 60px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(28, 68, 108, 0.26) 0%, #070d15 76%);
+  border: 1.5px solid rgba(16, 22, 30, 0.85);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(100, 178, 255, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.58);
+  overflow: hidden;
+}
+
+/* Subtle diagonal glass reflection across VCF OLED screen */
+.ps-vcf-display::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(255, 255, 255, 0.015) 32%,
+    transparent 42%
+  );
+  pointer-events: none;
+}
+
+.ps-vcf-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ps-vcf-mode-tag,
+.ps-vcf-freq-tag {
+  position: absolute;
+  top: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.ps-vcf-mode-tag {
+  left: 7px;
+  color: rgba(140, 212, 255, 0.82);
+}
+
+.ps-vcf-freq-tag {
+  right: 7px;
+  color: #d6f1ff;
+  text-shadow: 0 0 8px rgba(88, 192, 255, 0.65);
+}
+
+/* ---- SEQ-8 Sequencer Layout & Backlit Acrylic Step Faders ---- */
+.ps-seq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.ps-run-btn {
+  height: 42px;
+  min-width: 96px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, #323844 0%, #1d2129 100%);
+  color: #eff3f8;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.ps-run-btn.is-running {
+  border-color: #f6b848;
+  background: linear-gradient(180deg, #433316 0%, #271d0d 100%);
+  color: #ffe098;
+  box-shadow:
+    0 0 18px rgba(238, 168, 54, 0.42),
+    inset 0 1px 0 rgba(255, 232, 168, 0.24);
+}
+
+.ps-run-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4e4535;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+}
+
+.ps-run-btn.is-running .ps-run-led {
+  background: #ffca54;
+  box-shadow: 0 0 11px #ffc64a;
+}
+
+.ps-seq-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.ps-seq-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ps-step-led {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #474c56 0%, #23272e 65%, #12151a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65);
+  transition: background-color 65ms ease-out, box-shadow 65ms ease-out;
+}
+
+.ps-seq-step.is-current .ps-step-led {
+  background: radial-gradient(circle at 38% 34%, #fff6d2 0%, #ffd05a 48%, #e28d18 100%);
+  border-color: rgba(255, 235, 168, 0.85);
+  box-shadow: 0 0 14px rgba(255, 206, 86, 0.96);
+}
+
+/* Recessed Fader Track with Crisp Pitch Graduations */
+.ps-step-track {
+  width: 100%;
+  height: 90px;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, 0.08) 49%, rgba(255, 255, 255, 0.08) 51%, transparent 53%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 1px,
+      transparent 1px,
+      transparent 15px
+    ),
+    linear-gradient(180deg, #090c10 0%, #0e1218 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 3px 9px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+  overflow: hidden;
+  cursor: ns-resize;
+  touch-action: none;
+  display: flex;
+  align-items: flex-end;
+  padding: 3px;
+}
+
+.ps-seq-step.is-current .ps-step-track {
+  border-color: rgba(255, 208, 92, 0.56);
+  box-shadow:
+    inset 0 2px 10px rgba(246, 174, 48, 0.22),
+    0 0 12px rgba(246, 174, 48, 0.22);
+}
+
+/* Backlit Translucent Amber Acrylic Fader Bar + Luminous Bevel Top Cap */
+.ps-step-bar {
+  width: 100%;
+  position: relative;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 24%, transparent 55%, rgba(0, 0, 0, 0.22) 100%),
+    linear-gradient(180deg, #f7bf56 0%, #dc932e 54%, #a86116 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 214, 0.65),
+    0 0 8px rgba(235, 162, 48, 0.24);
+  transition: height 60ms linear, opacity 120ms ease-out, box-shadow 80ms ease-out;
+}
+
+.ps-step-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1px;
+  right: 1px;
+  height: 4px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #fff5d6 0%, #ffd275 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.ps-seq-step.is-current .ps-step-bar {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 28%, transparent 62%),
+    linear-gradient(180deg, #ffea9c 0%, #ffba3d 52%, #e08218 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 16px rgba(255, 206, 84, 0.72);
+}
+
+.ps-seq-step.is-current .ps-step-bar::after {
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffe490;
+}
+
+.ps-seq-step.is-muted .ps-step-bar {
+  opacity: 0.2;
+}
+
+.ps-step-note {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cfd7e2;
+  transition: color 70ms ease-out;
+}
+
+.ps-seq-step.is-current .ps-step-note {
+  color: #ffe8a6;
+}
+
+.ps-step-gate {
+  width: 100%;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #1d2129 0%, #14171d 100%);
+  color: #848e9f;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 110ms ease-out, border-color 110ms ease-out, color 110ms ease-out;
+}
+
+.ps-step-gate.is-on {
+  background: linear-gradient(180deg, rgba(238, 168, 58, 0.28) 0%, rgba(196, 128, 32, 0.18) 100%);
+  border-color: rgba(238, 168, 58, 0.68);
+  color: #ffde94;
+}
+
+.ps-seq-step.is-current .ps-step-gate.is-on {
+  border-color: #ffd672;
+  box-shadow: 0 0 10px rgba(255, 204, 84, 0.35);
+}
+
+/* ---- LFO-1 Display & Faceted Amber Pilot Jewel Lamp ---- */
+.ps-lfo-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse at 42% 50%, rgba(235, 178, 56, 0.10) 0%, #091017 75%);
+  border: 1.5px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.ps-lfo-display::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    transparent 34%
+  );
+  pointer-events: none;
+}
+
+.ps-lfo-svg {
+  flex: 1;
+  height: 46px;
+  display: block;
+}
+
+/* Machined Chrome Jewel Lamp Bezel Collar */
+.ps-lfo-jewel-housing {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    conic-gradient(
+      from 20deg,
+      #8b95a3 0deg,
+      #343a44 75deg,
+      #b7c0cd 150deg,
+      #252a32 230deg,
+      #7c8594 315deg,
+      #8b95a3 360deg
+    );
+  box-shadow:
+    0 3px 7px rgba(0, 0, 0, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  position: relative;
+  z-index: 2;
+}
+
+/* Faceted Vintage Amber Jewel Dome */
+.ps-lfo-lamp {
+  --glow: 0.35;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 44% 40%,
+      rgba(255, 236, 152, calc(0.28 + var(--glow) * 0.72)) 0%,
+      rgba(246, 168, 26, calc(0.32 + var(--glow) * 0.68)) 36%,
+      rgba(176, 86, 8, calc(0.45 + var(--glow) * 0.52)) 72%,
+      #331502 100%
+    );
+  border: 1px solid rgba(255, 198, 92, 0.45);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 224, 140, 0.42),
+    inset 0 -3px 5px rgba(42, 14, 0, 0.82),
+    0 0 calc(5px + var(--glow) * 24px) rgba(248, 166, 28, calc(0.26 + var(--glow) * 0.74));
+}
+
+/* Diamond-cut internal glass jewel facets */
+.ps-lfo-lamp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    conic-gradient(
+      from 15deg,
+      rgba(255, 224, 128, 0.28) 0deg 30deg,
+      rgba(110, 44, 0, 0.16) 30deg 60deg,
+      rgba(255, 206, 84, 0.22) 60deg 90deg,
+      rgba(90, 32, 0, 0.18) 90deg 120deg,
+      rgba(255, 224, 128, 0.24) 120deg 150deg,
+      rgba(110, 44, 0, 0.16) 150deg 180deg,
+      rgba(70, 22, 0, 0.24) 180deg 210deg,
+      rgba(255, 196, 72, 0.18) 210deg 240deg,
+      rgba(255, 228, 138, 0.24) 240deg 270deg,
+      rgba(110, 44, 0, 0.18) 270deg 300deg,
+      rgba(255, 212, 92, 0.24) 300deg 330deg,
+      rgba(85, 28, 0, 0.18) 330deg 360deg
+    );
+}
+
+.ps-lfo-lamp::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 246, 212, 0.62);
+  transform: rotate(-28deg);
+}
+
+/* ---- ENV-1 Display ---- */
+.ps-env-display {
+  position: relative;
+  padding: 6px 8px 4px;
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse at 45% 45%, rgba(44, 178, 150, 0.14) 0%, #081014 78%);
+  border: 1.5px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 2px 11px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.ps-env-display::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    transparent 35%
+  );
+  pointer-events: none;
+}
+
+.ps-env-svg {
+  width: 100%;
+  height: 76px;
+  display: block;
+}
+
+.ps-trig-btn {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(56, 214, 180, 0.56);
+  background: linear-gradient(180deg, rgba(24, 58, 50, 0.92) 0%, rgba(14, 36, 32, 0.92) 100%);
+  color: #9affea;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.ps-trig-btn:hover {
+  background: rgba(52, 206, 172, 0.34);
+  border-color: #7effe3;
+}
+
+.ps-env-knobs {
+  gap: 5px;
+  justify-content: space-between;
+  padding: 0 1px;
+}
+
+/* ---- DRM-1 Analog Drum Engine 3-Pad Trigger Monitor & Controls ---- */
+.ps-body-drm {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ps-drm-pads {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 7px 6px;
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(240, 90, 70, 0.14) 0%, #0b090d 78%);
+  border: 1.5px solid rgba(255, 194, 178, 0.14);
+  box-shadow:
+    inset 0 3px 11px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 210, 196, 0.08);
+  position: relative;
+}
+
+.ps-drm-pad {
+  --hit: 0;
+  --pad-color: #ff5b3c;
+  height: 54px;
+  padding: 5px 2px 4px;
+  border-radius: 5px;
+  border: 1.5px solid color-mix(in srgb, var(--pad-color) calc(34% + var(--hit) * 66%), rgba(255, 255, 255, 0.16));
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      color-mix(in srgb, var(--pad-color) calc(14% + var(--hit) * 68%), transparent) 0%,
+      transparent 78%
+    ),
+    linear-gradient(180deg, #2a1e23 0%, #171116 100%);
+  color: #f6eeee;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 calc(var(--hit) * 14px) color-mix(in srgb, var(--pad-color) calc(var(--hit) * 72%), transparent),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.72),
+    0 0 calc(var(--hit) * 22px) color-mix(in srgb, var(--pad-color) calc(var(--hit) * 95%), transparent);
+  transition: transform 75ms ease-out, border-color 75ms ease-out, box-shadow 75ms ease-out;
+}
+
+.ps-drm-pad:hover {
+  border-color: color-mix(in srgb, var(--pad-color) 68%, #ffffff 12%);
+}
+
+.ps-drm-pad:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.ps-drm-pad.pad-bd {
+  --pad-color: #ff5b3c;
+}
+
+.ps-drm-pad.pad-sd {
+  --pad-color: #f6b83e;
+}
+
+.ps-drm-pad.pad-hh {
+  --pad-color: #5ae4ff;
+}
+
+.ps-drm-pad-led {
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--pad-color) calc(28% + var(--hit) * 72%), #2b2428);
+  box-shadow: 0 0 calc(2px + var(--hit) * 12px) color-mix(in srgb, var(--pad-color) calc(20% + var(--hit) * 80%), transparent);
+  transition: background-color 65ms ease-out, box-shadow 65ms ease-out;
+}
+
+.ps-drm-pad.is-hit .ps-drm-pad-led {
+  background: color-mix(in srgb, #ffffff calc(var(--hit) * 58%), var(--pad-color));
+}
+
+.ps-drm-pad-code {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: color-mix(in srgb, #ffffff calc(45% + var(--hit) * 55%), var(--pad-color));
+}
+
+.ps-drm-pad-sub {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.64;
+  line-height: 1;
+}
+
+.ps-drm-knobs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  align-items: center;
+  justify-items: center;
+}
+
+.ps-body-drm .ps-seg-btn {
+  padding: 4.5px 6px;
+  font-size: 10.5px;
+}
+
+/* ---- MIX-4 Console Strips ---- */
+.ps-mix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 6px;
+  padding: 2px 2px;
+}
+
+.ps-mix-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ps-mix-meter {
+  width: 84%;
+  height: 7px;
+  border-radius: 3px;
+  background: #0a0d12;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  position: relative;
+}
+
+.ps-mix-meter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 7px,
+    rgba(8, 11, 15, 0.72) 7px,
+    rgba(8, 11, 15, 0.72) 9px
+  );
+  pointer-events: none;
+}
+
+.ps-mix-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3ce2ba 0%, #f4bc48 76%, #ef5440 100%);
+  box-shadow: 0 0 8px rgba(60, 226, 186, 0.42);
+  transition: width 55ms linear;
+}
+
+/* ---- OUT-1 Recessed CRT Monitor (Scope + Spectrum + VU) ---- */
+.ps-monitor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ps-monitor-canvas {
+  width: 100%;
+  border-radius: 6px;
+  border: 1.5px solid rgba(90, 154, 144, 0.34);
+  box-shadow:
+    inset 0 3px 14px rgba(0, 0, 0, 0.92),
+    0 2px 6px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  display: block;
+}
+
+.ps-out-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.ps-vu-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(6, 9, 13, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.ps-vu-scale {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 18px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(154, 168, 186, 0.62);
+  line-height: 1;
+}
+
+.ps-vu-row {
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+}
+
+.ps-vu-tag {
+  width: 13px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #9ba7b8;
+}
+
+.ps-vu-seg {
+  flex: 1;
+  height: 10px;
+  border-radius: 2px;
+  background: #171c24;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.ps-vu-seg.cool.is-lit {
+  background: linear-gradient(180deg, #6cffdb 0%, #2fd4ab 100%);
+  box-shadow: 0 0 9px rgba(68, 240, 198, 0.8);
+}
+
+.ps-vu-seg.warm.is-lit {
+  background: linear-gradient(180deg, #ffe07c 0%, #e8a428 100%);
+  box-shadow: 0 0 9px rgba(246, 188, 66, 0.84);
+}
+
+.ps-vu-seg.hot.is-lit {
+  background: linear-gradient(180deg, #ff8270 0%, #e54432 100%);
+  box-shadow: 0 0 10px rgba(242, 86, 66, 0.9);
+}
+
+/* ---- Bottom 3.5mm Machined Patch Jack Bay ---- */
+.ps-jack-bay {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 6px;
+  padding: 7px 4px 1px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.32);
+}
+
+.finish-titanium .ps-jack-bay {
+  border-top-color: rgba(20, 24, 30, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ps-jack-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ps-jack-socket {
+  --sig: 0;
+  --jack-glow: #38e6c2;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  position: relative;
+  cursor: crosshair;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ps-jack-socket:hover {
+  transform: scale(1.08);
+}
+
+.dom-cv .ps-jack-socket {
+  --jack-glow: #f5b942;
+}
+
+.dom-gate .ps-jack-socket {
+  --jack-glow: #f2674b;
+}
+
+.ps-jack-halo {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--jack-glow) 0%, transparent 70%);
+  opacity: calc(var(--sig) * 0.92);
+  transform: scale(calc(0.84 + var(--sig) * 0.36));
+  pointer-events: none;
+}
+
+/* Machined Chamfered Hexagonal Chrome / Brass Nut */
+.ps-jack-nut {
+  position: absolute;
+  inset: 1px;
+  clip-path: polygon(50% 0%, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+  background:
+    linear-gradient(142deg, #eef2f7 0%, #a2abb8 36%, #666f7d 68%, #3c424d 100%);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+}
+
+.dir-out .ps-jack-nut {
+  background:
+    linear-gradient(142deg, #f8e2b0 0%, #cca254 40%, #8f6a28 74%, #573e14 100%);
+}
+
+/* Illuminated LED Collar Ring */
+.ps-jack-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #252b34 0%, #11151b 100%);
+  border: 2px solid color-mix(in srgb, var(--jack-glow) calc(26% + var(--sig) * 74%), #424954);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.16),
+    0 0 calc(var(--sig) * 15px) var(--jack-glow);
+}
+
+/* Inner 3.5mm Recessed Dark Bore */
+.ps-jack-bore {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #2a303b 0%, #05070a 72%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.ps-jack-socket.is-valid-target .ps-jack-ring {
+  border-color: #ffffff;
+  box-shadow: 0 0 16px #ffffff;
+}
+
+.ps-jack-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Compact 5-jack bay for 3U MIX-4 (240px) so all 5 jacks sit cleanly side-by-side inside bounds */
+.ps-module[data-module-type="mix"] .ps-jack-bay {
+  gap: 2px;
+  padding: 7px 6px 1px;
+  justify-content: space-between;
+}
+
+.ps-module[data-module-type="mix"] .ps-jack-socket {
+  width: 32px;
+  height: 32px;
+}
+
+.ps-module[data-module-type="mix"] .ps-jack-halo {
+  inset: -4px;
+}
+
+.ps-module[data-module-type="mix"] .ps-jack-ring {
+  inset: 5px;
+}
+
+.ps-module[data-module-type="mix"] .ps-jack-bore {
+  width: 11px;
+  height: 11px;
+}
+
+.ps-module[data-module-type="mix"] .ps-jack-label {
+  font-size: 9.5px;
+  padding: 1.5px 3px;
+  letter-spacing: 0.01em;
+}
+
+.dir-out .ps-jack-label {
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.finish-titanium .dir-out .ps-jack-label {
+  background: #1f242d;
+  color: #f4f7fb;
+  box-shadow: none;
+}
+
+/* ---- Verlet Patch Cables Overlay Canvas ---- */
+.ps-cables-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* ---- Custom Scripted Demo Cursor & Click Ripples ---- */
+.ps-cursor-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.ps-demo-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  margin-left: -4px;
+  margin-top: -3px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ps-ripple {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  border-radius: 50%;
+  border: 3px solid #ffe494;
+  box-shadow: 0 0 20px rgba(255, 214, 108, 0.78);
+  pointer-events: none;
+}
+
+/* ---- Add Module Drawer ---- */
+.ps-drawer {
+  position: absolute;
+  top: 72px;
+  right: 36px;
+  width: 332px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(18, 22, 28, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.78);
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-drawer.is-open {
+  display: flex;
+}
+
+.ps-drawer-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #edf1f7;
+}
+
+.ps-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ps-drawer-item {
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, #272d38 0%, #1e232c 100%);
+  color: #eef1f7;
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.ps-drawer-item:hover {
+  background: linear-gradient(180deg, #323a48 0%, #262c38 100%);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.ps-drawer-code {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ps-drawer-name {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Capture mode: keep top bar ultra-clean & frame-exact with zero wall-clock transition lag */
+.is-capture .ps-toolbar-controls {
+  display: none;
+}
+
+.is-capture .ps-knob-dial,
+.is-capture .ps-knob-tooltip,
+.is-capture .ps-step-led,
+.is-capture .ps-step-bar,
+.is-capture .ps-step-note,
+.is-capture .ps-step-gate,
+.is-capture .ps-run-btn,
+.is-capture .ps-mix-meter-fill,
+.is-capture .ps-seg-btn,
+.is-capture .ps-drm-pad,
+.is-capture .ps-drm-pad-led {
+  transition: none;
+}
+
+.ps-capture-tag {
+  display: none;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #e8eff8;
+}
+
+.is-capture .ps-capture-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* =========================================================================
+   Narrow Portrait Mobile Interactive Responsiveness (< 768px)
+   Strictly scoped to non-capture mode so desktop & .is-capture stay exact
+   1920x1080 without a single pixel altered.
+   ========================================================================= */
+@media (max-width: 767px) {
+  html:has(.ps-stage:not(.is-capture)),
+  body:has(.ps-stage:not(.is-capture)) {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  #app:has(.ps-stage:not(.is-capture)) {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    display: block;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .ps-stage:not(.is-capture) {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    transform: none !important;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ps-stage:not(.is-capture)::after {
+    display: none;
+  }
+
+  .ps-stage:not(.is-capture) .ps-topbar {
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    height: auto;
+    padding: 10px 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-brand {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-brand-title {
+    font-size: 19px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-brand-series {
+    font-size: 11px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-toolbar-controls {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-tool-btn,
+  .ps-stage:not(.is-capture) .ps-tool-select {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .ps-stage:not(.is-capture) .ps-power-btn {
+    flex: 1 1 118px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-tool-select {
+    flex: 1 1 148px;
+    padding-right: 22px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-drawer {
+    position: fixed;
+    top: 118px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .ps-stage:not(.is-capture) .ps-status-toast {
+    position: fixed;
+    top: auto;
+    bottom: 14px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-camera-layer {
+    position: relative;
+    inset: auto;
+    transform: none !important;
+    padding: 10px 10px 28px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-rack-case,
+  .ps-stage:not(.is-capture) .ps-cables-canvas,
+  .ps-stage:not(.is-capture) .ps-cursor-layer {
+    display: none;
+  }
+
+  /* Vertical walnut-trimmed mobile rack skiff */
+  .ps-stage:not(.is-capture) .ps-modules-layer {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: #0b0e13;
+    border-left: 8px solid #4e2f1b;
+    border-right: 8px solid #4e2f1b;
+    border-top: 4px solid #8a93a1;
+    border-bottom: 4px solid #59616d;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
+    pointer-events: auto;
+  }
+
+  .ps-stage:not(.is-capture) .ps-module {
+    position: relative;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    border-radius: 6px;
+    padding: 14px 14px 12px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-mod-body {
+    gap: 10px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-seq-top {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-seq-grid {
+    gap: 5px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-step-track {
+    height: 82px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-step-note {
+    font-size: 10px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-vcf-display {
+    height: 70px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-jack-bay {
+    margin-top: 8px;
+    padding-top: 10px;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+
+  .ps-stage:not(.is-capture) .ps-module[data-module-type="mix"] .ps-jack-socket {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ps-stage:not(.is-capture) .ps-module[data-module-type="mix"] .ps-jack-label {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-tool-btn,
+  .ps-tool-select,
+  .ps-power-dot,
+  .ps-status-toast,
+  .ps-mod-remove,
+  .ps-knob-dial,
+  .ps-knob-tooltip,
+  .ps-seg-btn,
+  .ps-run-btn,
+  .ps-step-led,
+  .ps-step-bar,
+  .ps-step-note,
+  .ps-step-gate,
+  .ps-trig-btn,
+  .ps-drm-pad,
+  .ps-drm-pad-led,
+  .ps-mix-meter-fill,
+  .ps-jack-socket,
+  .ps-drawer-item {
+    transition: none;
+  }
+}
