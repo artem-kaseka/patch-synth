@@ -10,6 +10,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
 const distDir = path.join(projectRoot, 'dist');
 const notesDir = path.join(projectRoot, 'notes');
+const demoDir = path.join(projectRoot, 'demo');
+
+const EXPECTED_NB3_ASSETS = [
+  'studio-desk.webp',
+  'walnut-cheek.webp',
+  'rail-aluminum.webp',
+  'busboard-pcb.webp',
+  'panel-graphite.webp',
+  'panel-titanium.webp',
+  'panel-slate.webp',
+  'panel-bronze.webp',
+  'panel-crimson.webp',
+  'knob-dark.webp',
+  'knob-silver.webp',
+  'jack-chrome.webp',
+  'jack-brass.webp',
+  'screw-hex.webp',
+  'jewel-amber.webp',
+  'plug-cap.webp',
+];
 
 function findChromeBinary() {
   const candidates = [
@@ -111,8 +131,32 @@ async function checkLayoutIntegrity(page, label) {
   }, label);
 }
 
+async function verifyNb3ImagesDecoded(page, expectedAssets) {
+  return page.evaluate(async (assets) => {
+    const results = [];
+    for (const file of assets) {
+      const url = new URL(`./assets/nb3/${file}`, document.baseURI).href;
+      const item = await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () =>
+          resolve({ file, ok: img.naturalWidth > 0 && img.naturalHeight > 0, w: img.naturalWidth, h: img.naturalHeight });
+        img.onerror = () => resolve({ file, ok: false, w: 0, h: 0 });
+        img.src = url;
+      });
+      results.push(item);
+    }
+    const domImgs = Array.from(document.querySelectorAll('img')).map((el) => ({
+      src: el.getAttribute('src'),
+      complete: el.complete,
+      naturalWidth: el.naturalWidth,
+    }));
+    return { results, domImgs };
+  }, expectedAssets);
+}
+
 async function main() {
   fs.mkdirSync(notesDir, { recursive: true });
+  fs.mkdirSync(demoDir, { recursive: true });
   const chromeBin = findChromeBinary();
   console.log('Using browser:', chromeBin);
 
@@ -123,6 +167,8 @@ async function main() {
   const pageErrors = [];
   const requestUrls = [];
   const failedRequests = [];
+  const badResponses = [];
+  const nb3ResponseStatuses = new Map();
   const assertions = [];
 
   const assert = (cond, msg) => {
@@ -132,9 +178,21 @@ async function main() {
     }
   };
 
+  const trackResponse = (res) => {
+    const u = res.url();
+    const status = res.status();
+    if (status >= 400) {
+      badResponses.push(`${status} ${u}`);
+    }
+    const m = u.match(/\/assets\/nb3\/([^/?#]+\.webp)/);
+    if (m) {
+      nb3ResponseStatuses.set(m[1], status);
+    }
+  };
+
   try {
     // ------------------------------------------------------------------
-    // 1. INTERACTIVE MODE QA (10 modules, 13+ cables, DRM-1 pads, Mobile)
+    // 1. INTERACTIVE MODE QA (16 NB3 WebPs, Parallax, 10 modules, Mobile)
     // ------------------------------------------------------------------
     const context = await browser.newContext({
       viewport: { width: 1920, height: 1080 },
@@ -148,9 +206,47 @@ async function main() {
     page.on('pageerror', (err) => pageErrors.push(`[interactive] ${err.message}`));
     page.on('request', (req) => requestUrls.push(req.url()));
     page.on('requestfailed', (req) => failedRequests.push(`${req.url()} (${req.failure()?.errorText})`));
+    page.on('response', trackResponse);
 
     await page.goto(srv.url, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
+
+    // 1a. Verify all 16 NB3 WebP assets exist in dist, return HTTP 200, and decode with naturalWidth > 0
+    const nb3Audit = await verifyNb3ImagesDecoded(page, EXPECTED_NB3_ASSETS);
+    const decodedCount = nb3Audit.results.filter((r) => r.ok).length;
+    console.log(`NB3 assets decoded: ${decodedCount}/${EXPECTED_NB3_ASSETS.length}, HTTP 200 tracked: ${nb3ResponseStatuses.size}`);
+    for (const r of nb3Audit.results) {
+      assert(r.ok, `NB3 asset ${r.file} failed to decode (w=${r.w}, h=${r.h})`);
+      assert(
+        nb3ResponseStatuses.get(r.file) === 200,
+        `NB3 asset ${r.file} expected HTTP 200, got ${nb3ResponseStatuses.get(r.file)}`
+      );
+    }
+    for (const d of nb3Audit.domImgs) {
+      assert(d.complete && d.naturalWidth > 0, `DOM <img> failed to load: ${d.src}`);
+    }
+
+    // 1b. Verify interactive 2.5D studio workbench depth parallax responds to pointermove
+    await page.mouse.move(1620, 260, { steps: 6 });
+    await page.waitForTimeout(240);
+    const parallaxVars = await page.evaluate(() => {
+      const stage = document.querySelector('.ps-stage');
+      const cs = stage ? getComputedStyle(stage) : null;
+      return {
+        hasDeskBg: Boolean(document.querySelector('.ps-desk-bg')),
+        hasLampSheen: Boolean(document.querySelector('.ps-lamp-sheen')),
+        px: parseFloat(cs?.getPropertyValue('--px') || '0'),
+        py: parseFloat(cs?.getPropertyValue('--py') || '0'),
+      };
+    });
+    console.log('Interactive 2.5D workbench parallax:', parallaxVars);
+    assert(parallaxVars.hasDeskBg, 'Missing .ps-desk-bg studio workbench backdrop');
+    assert(parallaxVars.hasLampSheen, 'Missing .ps-lamp-sheen overhead studio lamp sheen');
+    assert(Math.abs(parallaxVars.px) > 0.05 && Math.abs(parallaxVars.py) > 0.05, `Expected non-zero parallax --px/--py on pointermove, got ${JSON.stringify(parallaxVars)}`);
+
+    // Center pointer cleanly before screenshots
+    await page.mouse.move(960, 540, { steps: 4 });
+    await page.waitForTimeout(200);
 
     const initState = await page.evaluate(() => window.__getPatchState?.());
     console.log('Initial interactive state:', initState);
@@ -179,7 +275,7 @@ async function main() {
     }
     console.log('Clicked DRM-1 BD / SD / HH trigger pads cleanly');
 
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(220);
     await page.screenshot({ path: path.join(notesDir, 'qa-interactive-desktop.png') });
     console.log('Saved notes/qa-interactive-desktop.png (1920x1080)');
 
@@ -325,7 +421,7 @@ async function main() {
     await context.close();
 
     // ------------------------------------------------------------------
-    // 2. CAPTURE MODE QA + 1920x1080 60s 5-ACT PREVIEW STILLS
+    // 2. CAPTURE MODE QA + 1920x1080 60s PREVIEW STILLS + NB3 HERO STILL
     // ------------------------------------------------------------------
     const capCtx = await browser.newContext({
       viewport: { width: 1920, height: 1080 },
@@ -339,6 +435,7 @@ async function main() {
     capPage.on('pageerror', (err) => pageErrors.push(`[capture] ${err.message}`));
     capPage.on('request', (req) => requestUrls.push(req.url()));
     capPage.on('requestfailed', (req) => failedRequests.push(`${req.url()} (${req.failure()?.errorText})`));
+    capPage.on('response', trackResponse);
 
     await capPage.goto(`${srv.url}/?capture=1`, { waitUntil: 'networkidle' });
     const t0 = Date.now();
@@ -350,13 +447,24 @@ async function main() {
     assert(prep.fps === 60, `Expected capture fps 60, got ${prep.fps}`);
     assert(prep.sampleRate === 48000, `Expected sampleRate 48000, got ${prep.sampleRate}`);
 
+    // Verify capture mode strictly locks parallax at 0
+    await capPage.mouse.move(1620, 260, { steps: 3 });
+    const capParallax = await capPage.evaluate(() => {
+      const stage = document.querySelector('.ps-stage');
+      const cs = stage ? getComputedStyle(stage) : null;
+      return {
+        px: parseFloat(cs?.getPropertyValue('--px') || '0'),
+        py: parseFloat(cs?.getPropertyValue('--py') || '0'),
+      };
+    });
+    assert(capParallax.px === 0 && capParallax.py === 0, `Capture mode must freeze parallax at 0, got ${JSON.stringify(capParallax)}`);
+
     const wavB64 = await capPage.evaluate(() => window.__exportDemoWavBase64());
     const wavBuf = Buffer.from(wavB64, 'base64');
     console.log(`Exported offline WAV size: ${(wavBuf.length / (1024 * 1024)).toFixed(2)} MB`);
     assert(wavBuf.subarray(0, 4).toString('ascii') === 'RIFF', 'Exported WAV missing RIFF header');
     assert(wavBuf.length > 16_000_000, `Exported 60s WAV unexpectedly small: ${wavBuf.length} bytes`);
 
-    // Step smoothly forward at 60fps across all 5 acts (0..60s) so Verlet physics & CRT phosphor match real render
     const keyBeats = [
       { t: 0.10, name: 'preview-01-empty.png' },
       { t: 3.60, name: 'preview-02-drop.png' },
@@ -412,7 +520,12 @@ async function main() {
         for (const iss of capLayout.issues) assert(false, iss);
       }
 
-      await capPage.screenshot({ path: path.join(notesDir, beat.name) });
+      const outPath = path.join(notesDir, beat.name);
+      await capPage.screenshot({ path: outPath });
+      if (beat.t === 58.00) {
+        fs.copyFileSync(outPath, path.join(demoDir, 'patch-synth-nb3-hero.png'));
+        console.log('Saved demo/patch-synth-nb3-hero.png (1920x1080)');
+      }
       curFrame = targetFrame + 1;
       console.log(`Saved ${beat.name} @ t=${beat.t.toFixed(2)}s (1920x1080)`);
     }
@@ -449,19 +562,20 @@ async function main() {
   }
 
   const nonLocal = requestUrls.filter((u) => !u.startsWith(srv.url) && !u.startsWith('data:') && !u.startsWith('blob:'));
-  console.log(`Total network requests: ${requestUrls.length} (external: ${nonLocal.length}, failed: ${failedRequests.length})`);
+  console.log(`Total network requests: ${requestUrls.length} (external: ${nonLocal.length}, failed: ${failedRequests.length}, HTTP>=400: ${badResponses.length})`);
   console.log(`Console errors: ${consoleErrors.length}, Page errors: ${pageErrors.length}, Assertions failed: ${assertions.length}`);
 
   if (nonLocal.length > 0) console.error('EXTERNAL REQUESTS:', nonLocal);
   if (failedRequests.length > 0) console.error('FAILED REQUESTS:', failedRequests);
+  if (badResponses.length > 0) console.error('HTTP ERROR RESPONSES:', badResponses);
   if (consoleErrors.length > 0) console.error('CONSOLE ERRORS:', consoleErrors);
   if (pageErrors.length > 0) console.error('PAGE ERRORS:', pageErrors);
   if (assertions.length > 0) console.error('FAILED ASSERTIONS:', assertions);
 
-  if (nonLocal.length || failedRequests.length || consoleErrors.length || pageErrors.length || assertions.length) {
+  if (nonLocal.length || failedRequests.length || badResponses.length || consoleErrors.length || pageErrors.length || assertions.length) {
     process.exitCode = 1;
   } else {
-    console.log('ALL 60s 5-ACT 10-MODULE QA CHECKS PASSED CLEANLY!');
+    console.log('ALL NANO BANANA 3 + 60s 5-ACT QA CHECKS PASSED CLEANLY!');
   }
 }
 

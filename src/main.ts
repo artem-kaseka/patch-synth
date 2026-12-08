@@ -102,6 +102,58 @@ const PIANO_KEY_TO_MIDI: Record<string, number> = {
 
 const isCaptureMode = new URLSearchParams(window.location.search).get('capture') === '1';
 
+const NB3_ASSET_FILES = [
+  'studio-desk.webp',
+  'walnut-cheek.webp',
+  'rail-aluminum.webp',
+  'busboard-pcb.webp',
+  'panel-graphite.webp',
+  'panel-titanium.webp',
+  'panel-slate.webp',
+  'panel-bronze.webp',
+  'panel-crimson.webp',
+  'knob-dark.webp',
+  'knob-silver.webp',
+  'jack-chrome.webp',
+  'jack-brass.webp',
+  'screw-hex.webp',
+  'jewel-amber.webp',
+  'plug-cap.webp',
+] as const;
+
+let nb3PreloadPromise: Promise<void> | null = null;
+const nb3ImageCache: HTMLImageElement[] = [];
+
+function preloadNb3Assets(): Promise<void> {
+  if (nb3PreloadPromise) return nb3PreloadPromise;
+  if (typeof Image === 'undefined') {
+    nb3PreloadPromise = Promise.resolve();
+    return nb3PreloadPromise;
+  }
+  const baseHref = typeof document !== 'undefined' ? document.baseURI : window.location.href;
+  nb3PreloadPromise = Promise.all(
+    NB3_ASSET_FILES.map(
+      (file) =>
+        new Promise<void>((resolve) => {
+          const img = new Image();
+          img.decoding = 'async';
+          nb3ImageCache.push(img);
+          const done = () => resolve();
+          img.onload = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().then(done, done);
+            } else {
+              done();
+            }
+          };
+          img.onerror = done;
+          img.src = new URL(`./assets/nb3/${file}`, baseHref).href;
+        })
+    )
+  ).then(() => undefined);
+  return nb3PreloadPromise;
+}
+
 class PatchSynthApp {
   private root: HTMLElement;
   private stageEl!: HTMLElement;
@@ -164,6 +216,22 @@ class PatchSynthApp {
   private pluggedImpulsesFired = new Set<string>();
   private stageScale = 1;
 
+  // Interactive 2.5D studio workbench depth parallax state
+  private parallaxTargetX = 0;
+  private parallaxTargetY = 0;
+  private parallaxX = 0;
+  private parallaxY = 0;
+  private lastParallaxWrittenX = 0;
+  private lastParallaxWrittenY = 0;
+  private reducedMotionQuery =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+  private coarsePointerQuery =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(pointer: coarse)')
+      : null;
+
   constructor(root: HTMLElement) {
     this.root = root;
     this.buildShell();
@@ -175,6 +243,7 @@ class PatchSynthApp {
       // Start clean empty rack for immediate first-frame readiness
       this.applyCaptureTime(0);
     } else {
+      void Promise.all([this.cablePhysics.preloadAssets(), preloadNb3Assets()]);
       this.loadPatch(BUILTIN_PRESETS[0], false, false);
       this.syncUndoUi();
       this.bindKeyboardControls();
@@ -446,15 +515,69 @@ class PatchSynthApp {
     this.cursorLayerEl = cursorLayer;
     this.cursorEl = cursorLayer.querySelector('#ps-demo-cursor') as HTMLElement;
 
+    const deskBg = document.createElement('div');
+    deskBg.className = 'ps-desk-bg';
+    deskBg.setAttribute('aria-hidden', 'true');
+
+    const lampSheen = document.createElement('div');
+    lampSheen.className = 'ps-lamp-sheen';
+    lampSheen.setAttribute('aria-hidden', 'true');
+
     camera.append(rackCase, modulesLayer, canvas, cursorLayer);
-    stage.append(topbar, drawer, toast, camera);
+    stage.append(deskBg, topbar, drawer, toast, camera, lampSheen);
     this.root.appendChild(stage);
 
-    // Global pointer handlers for interactive cable & module dragging
+    // Global pointer handlers for interactive cable & module dragging + subtle 2.5D desk parallax
     if (!isCaptureMode) {
-      window.addEventListener('pointermove', (e) => this.handleGlobalPointerMove(e));
+      window.addEventListener('pointermove', (e) => {
+        this.updateParallaxTarget(e);
+        this.handleGlobalPointerMove(e);
+      });
       window.addEventListener('pointerup', (e) => this.handleGlobalPointerUp(e));
       window.addEventListener('pointercancel', () => this.cancelActiveDrags());
+      document.addEventListener('pointerleave', () => {
+        this.parallaxTargetX = 0;
+        this.parallaxTargetY = 0;
+      });
+      window.addEventListener('blur', () => {
+        this.parallaxTargetX = 0;
+        this.parallaxTargetY = 0;
+      });
+    }
+  }
+
+  private isParallaxEnabled(): boolean {
+    if (isCaptureMode) return false;
+    if (window.innerWidth < 768) return false;
+    if (this.reducedMotionQuery?.matches) return false;
+    if (this.coarsePointerQuery?.matches) return false;
+    return true;
+  }
+
+  private updateParallaxTarget(e: PointerEvent): void {
+    if (!this.isParallaxEnabled() || e.pointerType === 'touch') {
+      this.parallaxTargetX = 0;
+      this.parallaxTargetY = 0;
+      return;
+    }
+    this.parallaxTargetX = clamp((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1, -1, 1);
+    this.parallaxTargetY = clamp((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1, -1, 1);
+  }
+
+  private stepInteractiveParallax(): void {
+    const enabled = this.isParallaxEnabled();
+    const tx = enabled ? this.parallaxTargetX : 0;
+    const ty = enabled ? this.parallaxTargetY : 0;
+    this.parallaxX += (tx - this.parallaxX) * 0.08;
+    this.parallaxY += (ty - this.parallaxY) * 0.08;
+    if (
+      Math.abs(this.parallaxX - this.lastParallaxWrittenX) > 0.0004 ||
+      Math.abs(this.parallaxY - this.lastParallaxWrittenY) > 0.0004
+    ) {
+      this.lastParallaxWrittenX = this.parallaxX;
+      this.lastParallaxWrittenY = this.parallaxY;
+      this.stageEl.style.setProperty('--px', this.parallaxX.toFixed(4));
+      this.stageEl.style.setProperty('--py', this.parallaxY.toFixed(4));
     }
   }
 
@@ -1215,6 +1338,7 @@ class PatchSynthApp {
     const startPerf = performance.now();
     const loop = (nowMs: number) => {
       const nowSec = (nowMs - startPerf) / 1000;
+      this.stepInteractiveParallax();
       const telemetry = this.engine.getTelemetry(nowSec);
 
       for (const mod of this.modules) {
@@ -1255,7 +1379,12 @@ class PatchSynthApp {
     window.__getDuration = () => DEMO_DURATION;
 
     window.__prepareCapture = async () => {
-      this.offlineAudio = await renderOfflineDemoAudio();
+      const [offline] = await Promise.all([
+        renderOfflineDemoAudio(),
+        this.cablePhysics.preloadAssets(),
+        preloadNb3Assets(),
+      ]);
+      this.offlineAudio = offline;
       this.cablePhysics.reset();
       this.pluggedImpulsesFired.clear();
       this.lastCaptureTime = -1;

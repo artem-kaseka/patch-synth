@@ -30,6 +30,40 @@ export interface ModuleViewHandle {
 }
 
 let nextModuleUid = 0;
+let nb3VarsInitialized = false;
+
+/**
+ * Resolves all Nano Banana 3 WebP asset paths cleanly relative to document.baseURI
+ * so CSS background-image URLs return HTTP 200 in vite dev, local dist, and subpath
+ * GitHub Pages deployments (/patch-synth/) without base64 inlining.
+ */
+function ensureNb3CssVars(): void {
+  if (nb3VarsInitialized || typeof document === 'undefined') return;
+  nb3VarsInitialized = true;
+  const rootStyle = document.documentElement.style;
+  const base = document.baseURI || window.location.href;
+  const map: Record<string, string> = {
+    '--nb3-desk': './assets/nb3/studio-desk.webp',
+    '--nb3-walnut': './assets/nb3/walnut-cheek.webp',
+    '--nb3-rail': './assets/nb3/rail-aluminum.webp',
+    '--nb3-busboard': './assets/nb3/busboard-pcb.webp',
+    '--nb3-panel-graphite': './assets/nb3/panel-graphite.webp',
+    '--nb3-panel-titanium': './assets/nb3/panel-titanium.webp',
+    '--nb3-panel-slate': './assets/nb3/panel-slate.webp',
+    '--nb3-panel-bronze': './assets/nb3/panel-bronze.webp',
+    '--nb3-panel-crimson': './assets/nb3/panel-crimson.webp',
+    '--nb3-screw': './assets/nb3/screw-hex.webp',
+    '--nb3-jack-chrome': './assets/nb3/jack-chrome.webp',
+    '--nb3-jack-brass': './assets/nb3/jack-brass.webp',
+    '--nb3-jewel-amber': './assets/nb3/jewel-amber.webp',
+  };
+  for (const [cssVar, rel] of Object.entries(map)) {
+    const resolved = new URL(rel, base).href;
+    rootStyle.setProperty(cssVar, `url("${resolved}")`);
+  }
+}
+
+ensureNb3CssVars();
 
 const VCF_MIN_FREQ = 40;
 const VCF_MAX_FREQ = 16000;
@@ -95,6 +129,7 @@ export function createModuleView(
   captureMode: boolean,
   cb: ModuleViewCallbacks
 ): ModuleViewHandle {
+  ensureNb3CssVars();
   const uid = ++nextModuleUid;
   const spec = MODULE_CATALOG[mod.type];
   const isLight = spec.finish === 'titanium';
@@ -109,13 +144,16 @@ export function createModuleView(
   const jackEls = new Map<string, HTMLElement>();
   const controlEls = new Map<string, HTMLElement>();
 
-  // Corner M3 machined hex screws
-  for (const pos of ['tl', 'tr', 'bl', 'br']) {
+  // Corner M3 machined stainless hex screws with deterministic per-corner orientation
+  const screwPositions = ['tl', 'tr', 'bl', 'br'] as const;
+  screwPositions.forEach((pos, idx) => {
     const screw = document.createElement('span');
     screw.className = `ps-screw ps-screw-${pos}`;
+    const rotDeg = ((uid * 53 + idx * 97 + mod.col * 29 + mod.row * 41) % 360);
+    screw.style.setProperty('--screw-rot', `${rotDeg}deg`);
     screw.setAttribute('aria-hidden', 'true');
     el.appendChild(screw);
-  }
+  });
 
   // Draggable header bar
   const header = document.createElement('header');

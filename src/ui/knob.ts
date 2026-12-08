@@ -13,11 +13,12 @@ const MAX_ANGLE = 135;
 let nextKnobUid = 0;
 
 /**
- * Photorealistic machined aluminum rotary knob with knurled skirt, brushed
- * radial metallic cap shading, soft cast faceplate shadow, crisp scale
- * graduations, luminous glowing indicator arc (bipolar-aware), pointer capture
- * vertical drag, Shift 5x fine-adjust, wheel support, double-click reset,
- * keyboard arrows, and high-contrast floating value tooltip.
+ * Photorealistic CNC-machined rotary knob compositing Nano Banana 3 transparent
+ * knurled aluminum sprites (`knob-dark.webp` on light titanium panels,
+ * `knob-silver.webp` on dark anodized panels) beneath a stationary overhead
+ * studio lamp specular highlight, crisp rotating indicator notch, glowing LED
+ * value arc (bipolar-aware), pointer capture vertical drag, Shift 5x fine-adjust,
+ * wheel support, double-click reset, keyboard arrows, and high-contrast tooltip.
  */
 export function createKnob(
   spec: ParamSpec,
@@ -45,7 +46,7 @@ export function createKnob(
 
   const cx = 50;
   const cy = 50;
-  const arcR = 42.2;
+  const arcR = 43.0;
   const startRad = ((MIN_ANGLE - 90) * Math.PI) / 180;
   const endRad = ((MAX_ANGLE - 90) * Math.PI) / 180;
   const isBipolar = spec.min < 0 && spec.max > 0;
@@ -64,15 +65,15 @@ export function createKnob(
     return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${arcR} ${arcR} 0 ${large} ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   };
 
-  // Build crisp radial scale graduations (11 primary + 10 subtle sub-ticks)
+  // Build crisp radial scale graduations
   let ticksSvg = '';
   for (let i = 0; i <= 20; i++) {
     const a = ((MIN_ANGLE + (i / 20) * (MAX_ANGLE - MIN_ANGLE) - 90) * Math.PI) / 180;
     const isMajor = i === 0 || i === 10 || i === 20;
     const isMid = i % 2 === 0 && !isMajor;
     if (!isMajor && !isMid && sizePx < 56) continue;
-    const r0 = isMajor ? 45.2 : isMid ? 46.6 : 47.4;
-    const r1 = 49.6;
+    const r0 = isMajor ? 45.8 : isMid ? 47.0 : 47.7;
+    const r1 = 49.8;
     const x0 = cx + r0 * Math.cos(a);
     const y0 = cy + r0 * Math.sin(a);
     const x1 = cx + r1 * Math.cos(a);
@@ -81,105 +82,92 @@ export function createKnob(
     ticksSvg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" class="ps-knob-tick ${cls}" />`;
   }
 
-  // Machined knurling flutes around the aluminum skirt (rotates with knob!)
-  let knurlSvg = '';
-  const knurlCount = 32;
-  for (let i = 0; i < knurlCount; i++) {
-    const a = (i / knurlCount) * Math.PI * 2;
-    const x0 = cx + 28.4 * Math.cos(a);
-    const y0 = cy + 28.4 * Math.sin(a);
-    const x1 = cx + 33.0 * Math.cos(a);
-    const y1 = cy + 33.0 * Math.sin(a);
-    const stroke = i % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.58)';
-    knurlSvg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${stroke}" stroke-width="1.35" stroke-linecap="butt" />`;
-  }
+  // Select highest-contrast Nano Banana 3 CNC aluminum sprite for this panel finish:
+  // dark 32-flute knurled aluminum on bright titanium silver; spun silver cap w/ dark ribbed grip on dark panels
+  const spriteFile = isLightPanel ? 'knob-dark.webp' : 'knob-silver.webp';
+  const spriteHref = `./assets/nb3/${spriteFile}`;
+  // Exact sprite outerRadiusRatio = 0.922 -> visual body radius 34.8 => draw size 75.5 centered at (50, 50)
+  const imgSize = 75.5;
+  const imgOffset = 50 - imgSize * 0.5;
 
-  const trackBg = isLightPanel ? 'rgba(18,22,28,0.22)' : 'rgba(6,8,12,0.72)';
-  const trackStroke = isLightPanel ? 'rgba(24,28,36,0.20)' : 'rgba(255,255,255,0.13)';
-  const skirtOuter = isLightPanel ? '#181d25' : '#4a5361';
-  const capTop = isLightPanel ? '#39404b' : '#313742';
-  const capMid = isLightPanel ? '#232831' : '#1d2129';
-  const capBot = isLightPanel ? '#14171d' : '#101318';
+  const trackBg = isLightPanel ? 'rgba(18,22,28,0.24)' : 'rgba(5,7,11,0.78)';
+  const trackStroke = isLightPanel ? 'rgba(22,26,34,0.24)' : 'rgba(255,255,255,0.14)';
 
   const idShadow = `ks-${uid}`;
-  const idSkirt = `kk-${uid}`;
-  const idCap = `kc-${uid}`;
-  const idRim = `kr-${uid}`;
   const idSheen = `kh-${uid}`;
+  const idRim = `kr-${uid}`;
 
   const zeroDotX = (cx + arcR * Math.cos(zeroRad)).toFixed(2);
   const zeroDotY = (cy + arcR * Math.sin(zeroRad)).toFixed(2);
+
+  // Pointer indicator styling calibrated for dark vs spun-silver knob cap contrast
+  const pointerSvg = isLightPanel
+    ? `
+      <line x1="50" y1="24.2" x2="50" y2="37.0" stroke="rgba(0,0,0,0.88)" stroke-width="5.2" stroke-linecap="round" />
+      <line x1="50" y1="24.6" x2="50" y2="36.4" stroke="${accent}" stroke-width="3.4" stroke-linecap="round" />
+      <line x1="50" y1="25.0" x2="50" y2="32.4" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" opacity="0.92" />
+    `
+    : `
+      <line x1="50" y1="24.4" x2="50" y2="37.2" stroke="#0d1118" stroke-width="5.6" stroke-linecap="round" />
+      <line x1="50" y1="24.9" x2="50" y2="36.6" stroke="${accent}" stroke-width="3.0" stroke-linecap="round" />
+      <line x1="50" y1="25.2" x2="50" y2="30.2" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" opacity="0.82" />
+    `;
 
   dial.innerHTML = `
     <svg viewBox="0 0 100 100" class="ps-knob-svg" aria-hidden="true">
       <defs>
         <radialGradient id="${idShadow}" cx="50%" cy="50%" r="50%">
-          <stop offset="56%" stop-color="rgba(0,0,0,0.72)" />
-          <stop offset="82%" stop-color="rgba(0,0,0,0.34)" />
+          <stop offset="54%" stop-color="rgba(0,0,0,0.78)" />
+          <stop offset="80%" stop-color="rgba(0,0,0,0.38)" />
           <stop offset="100%" stop-color="rgba(0,0,0,0)" />
         </radialGradient>
-        <linearGradient id="${idSkirt}" x1="18%" y1="10%" x2="82%" y2="92%">
-          <stop offset="0%" stop-color="#5d6675" />
-          <stop offset="36%" stop-color="#282d36" />
-          <stop offset="72%" stop-color="#14171d" />
-          <stop offset="100%" stop-color="#383f4b" />
+        <linearGradient id="${idSheen}" x1="22%" y1="4%" x2="78%" y2="96%">
+          <stop offset="0%" stop-color="rgba(255,244,224,0.16)" />
+          <stop offset="38%" stop-color="rgba(255,255,255,0.02)" />
+          <stop offset="62%" stop-color="rgba(0,0,0,0.04)" />
+          <stop offset="100%" stop-color="rgba(0,0,0,0.26)" />
         </linearGradient>
-        <radialGradient id="${idCap}" cx="34%" cy="26%" r="74%">
-          <stop offset="0%" stop-color="${capTop}" />
-          <stop offset="54%" stop-color="${capMid}" />
-          <stop offset="100%" stop-color="${capBot}" />
-        </radialGradient>
-        <linearGradient id="${idRim}" x1="20%" y1="8%" x2="82%" y2="92%">
-          <stop offset="0%" stop-color="rgba(255,255,255,0.48)" />
-          <stop offset="38%" stop-color="rgba(255,255,255,0.12)" />
-          <stop offset="72%" stop-color="rgba(0,0,0,0.45)" />
-          <stop offset="100%" stop-color="rgba(255,255,255,0.14)" />
-        </linearGradient>
-        <linearGradient id="${idSheen}" x1="15%" y1="0%" x2="85%" y2="100%">
-          <stop offset="0%" stop-color="rgba(255,248,236,0.14)" />
-          <stop offset="46%" stop-color="rgba(255,255,255,0.02)" />
-          <stop offset="52%" stop-color="rgba(0,0,0,0.06)" />
-          <stop offset="100%" stop-color="rgba(0,0,0,0.22)" />
+        <linearGradient id="${idRim}" x1="24%" y1="4%" x2="76%" y2="96%">
+          <stop offset="0%" stop-color="rgba(255,248,234,0.36)" />
+          <stop offset="40%" stop-color="rgba(255,255,255,0.04)" />
+          <stop offset="75%" stop-color="rgba(0,0,0,0.38)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0.08)" />
         </linearGradient>
       </defs>
 
-      <!-- Precision radial scale ticks -->
+      <!-- Precision radial scale graduations -->
       <g class="ps-knob-ticks">${ticksSvg}</g>
 
-      <!-- Recessed luminous arc channel -->
-      <path d="${arcPath(startRad, endRad)}" fill="none" stroke="${trackBg}" stroke-width="5.6" stroke-linecap="round" />
-      <path d="${arcPath(startRad, endRad)}" fill="none" stroke="${trackStroke}" stroke-width="3.6" stroke-linecap="round" />
+      <!-- Recessed luminous LED indicator arc track -->
+      <path d="${arcPath(startRad, endRad)}" fill="none" stroke="${trackBg}" stroke-width="5.2" stroke-linecap="round" />
+      <path d="${arcPath(startRad, endRad)}" fill="none" stroke="${trackStroke}" stroke-width="3.2" stroke-linecap="round" />
 
-      <!-- Active indicator arc: outer bloom + crisp core + hot center -->
-      <path class="ps-knob-val-bloom" d="" fill="none" stroke="${accent}" stroke-width="7.6" stroke-linecap="round" opacity="0.28" />
-      <path class="ps-knob-val-arc" d="" fill="none" stroke="${accent}" stroke-width="3.8" stroke-linecap="round" />
-      <path class="ps-knob-val-core" d="" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" opacity="0.48" />
-      ${isBipolar ? `<circle class="ps-knob-zero-dot" cx="${zeroDotX}" cy="${zeroDotY}" r="2.2" fill="${accent}" opacity="0.9" />` : ''}
+      <!-- Active indicator arc: outer bloom + saturated core + hot highlight -->
+      <path class="ps-knob-val-bloom" d="" fill="none" stroke="${accent}" stroke-width="7.4" stroke-linecap="round" opacity="0.30" />
+      <path class="ps-knob-val-arc" d="" fill="none" stroke="${accent}" stroke-width="3.5" stroke-linecap="round" />
+      <path class="ps-knob-val-core" d="" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.52" />
+      ${isBipolar ? `<circle class="ps-knob-zero-dot" cx="${zeroDotX}" cy="${zeroDotY}" r="2.2" fill="${accent}" opacity="0.92" />` : ''}
 
-      <!-- Soft directional studio cast shadow onto panel -->
-      <ellipse cx="50.8" cy="54.8" rx="35.2" ry="34.2" fill="url(#${idShadow})" />
+      <!-- Soft directional overhead bench-lamp cast shadow grounding knob onto panel -->
+      <ellipse cx="50.6" cy="54.8" rx="36.2" ry="35.0" fill="url(#${idShadow})" />
 
-      <!-- Machined aluminum skirt base -->
-      <circle cx="50" cy="50" r="33.8" fill="url(#${idSkirt})" stroke="${skirtOuter}" stroke-width="1.4" />
-
-      <!-- Rotating knurled collar + cap pointer assembly -->
+      <!-- Rotating photorealistic CNC knurled aluminum knob sprite + engraved indicator notch -->
       <g class="ps-knob-rotor" transform="rotate(0 50 50)">
-        <g class="ps-knob-knurl">${knurlSvg}</g>
-        <circle cx="50" cy="50" r="27.6" fill="url(#${idCap})" stroke="rgba(0,0,0,0.75)" stroke-width="1.2" />
-        <!-- Fine concentric lathe-turned metallic rings -->
-        <circle cx="50" cy="50" r="22.8" fill="none" stroke="rgba(255,255,255,0.055)" stroke-width="0.65" />
-        <circle cx="50" cy="50" r="17.2" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.6" />
-        <circle cx="50" cy="50" r="11.4" fill="none" stroke="rgba(0,0,0,0.26)" stroke-width="0.7" />
-        <!-- Luminous engraved indicator groove -->
-        <line x1="50" y1="22.6" x2="50" y2="36.8" stroke="rgba(0,0,0,0.72)" stroke-width="5.2" stroke-linecap="round" />
-        <line x1="50" y1="23.0" x2="50" y2="36.2" stroke="${accent}" stroke-width="3.6" stroke-linecap="round" />
-        <line x1="50" y1="23.4" x2="50" y2="32.2" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" opacity="0.88" />
-        <circle cx="50" cy="24.2" r="2.4" fill="${accent}" opacity="0.34" />
+        <image
+          class="ps-knob-sprite"
+          href="${spriteHref}"
+          x="${imgOffset.toFixed(2)}"
+          y="${imgOffset.toFixed(2)}"
+          width="${imgSize.toFixed(2)}"
+          height="${imgSize.toFixed(2)}"
+          preserveAspectRatio="xMidYMid meet"
+        />
+        ${pointerSvg}
       </g>
 
-      <!-- Stationary overhead studio lamp specular bevel & top sheen -->
-      <circle cx="50" cy="50" r="26.9" fill="url(#${idSheen})" pointer-events="none" />
-      <circle cx="50" cy="50" r="27.2" fill="none" stroke="url(#${idRim})" stroke-width="1.25" pointer-events="none" />
+      <!-- Stationary overhead studio bench-lamp specular reflection (remains fixed while knurling rotates) -->
+      <circle cx="50" cy="50" r="34.2" fill="url(#${idSheen})" pointer-events="none" />
+      <circle cx="50" cy="50" r="26.4" fill="none" stroke="url(#${idRim})" stroke-width="1.1" pointer-events="none" />
     </svg>
   `;
 

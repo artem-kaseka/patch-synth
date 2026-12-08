@@ -64,27 +64,42 @@ export function createMonitorDisplay(
       ctx.fillRect(0, y, w, 1);
     }
 
-    // Curved top-left studio glass corner specular reflection
+    // Curved smoked CRT glass studio bench-lamp specular reflection
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(w * 0.56, 0);
-    ctx.quadraticCurveTo(w * 0.22, h * 0.28, 0, h * 0.62);
+    ctx.lineTo(w * 0.62, 0);
+    ctx.quadraticCurveTo(w * 0.24, h * 0.30, 0, h * 0.66);
     ctx.closePath();
-    const gloss = ctx.createLinearGradient(0, 0, w * 0.32, h * 0.52);
-    gloss.addColorStop(0, 'rgba(255, 252, 245, 0.085)');
-    gloss.addColorStop(0.55, 'rgba(220, 245, 255, 0.025)');
+    const gloss = ctx.createLinearGradient(0, 0, w * 0.36, h * 0.56);
+    gloss.addColorStop(0, 'rgba(255, 246, 232, 0.095)');
+    gloss.addColorStop(0.5, 'rgba(218, 244, 255, 0.028)');
     gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = gloss;
     ctx.fill();
 
-    // Subtle bottom-right rim reflection & recessed bezel darkening
-    const edgeVig = ctx.createLinearGradient(0, 0, 0, h);
-    edgeVig.addColorStop(0, 'rgba(0, 0, 0, 0.34)');
-    edgeVig.addColorStop(0.12, 'rgba(0, 0, 0, 0)');
-    edgeVig.addColorStop(0.88, 'rgba(0, 0, 0, 0)');
-    edgeVig.addColorStop(1, 'rgba(0, 0, 0, 0.38)');
-    ctx.fillStyle = edgeVig;
+    // Subtle warm overhead lamp grazing highlight along upper curved glass lip
+    const topGlare = ctx.createLinearGradient(0, 0, 0, 10);
+    topGlare.addColorStop(0, 'rgba(255, 242, 220, 0.06)');
+    topGlare.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = topGlare;
+    ctx.fillRect(0, 0, w, 10);
+
+    // Recessed machined bezel inner shadow around all four tube borders
+    const edgeVigV = ctx.createLinearGradient(0, 0, 0, h);
+    edgeVigV.addColorStop(0, 'rgba(0, 0, 0, 0.44)');
+    edgeVigV.addColorStop(0.14, 'rgba(0, 0, 0, 0)');
+    edgeVigV.addColorStop(0.86, 'rgba(0, 0, 0, 0)');
+    edgeVigV.addColorStop(1, 'rgba(0, 0, 0, 0.46)');
+    ctx.fillStyle = edgeVigV;
+    ctx.fillRect(0, 0, w, h);
+
+    const edgeVigH = ctx.createLinearGradient(0, 0, w, 0);
+    edgeVigH.addColorStop(0, 'rgba(0, 0, 0, 0.32)');
+    edgeVigH.addColorStop(0.05, 'rgba(0, 0, 0, 0)');
+    edgeVigH.addColorStop(0.95, 'rgba(0, 0, 0, 0)');
+    edgeVigH.addColorStop(1, 'rgba(0, 0, 0, 0.32)');
+    ctx.fillStyle = edgeVigH;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   };
@@ -213,20 +228,20 @@ export function createMonitorDisplay(
     sCtx.lineCap = 'round';
 
     // Outer wide phosphor bloom
-    sCtx.strokeStyle = 'rgba(46, 238, 192, 0.28)';
-    sCtx.lineWidth = 7.8;
+    sCtx.strokeStyle = 'rgba(46, 242, 196, 0.32)';
+    sCtx.lineWidth = 8.2;
     traceFromBuffer(scope);
     sCtx.stroke();
 
     // Inner saturated halo
-    sCtx.strokeStyle = 'rgba(84, 255, 218, 0.56)';
-    sCtx.lineWidth = 3.6;
+    sCtx.strokeStyle = 'rgba(92, 255, 222, 0.62)';
+    sCtx.lineWidth = 3.8;
     traceFromBuffer(scope);
     sCtx.stroke();
 
     // Razor-sharp hot white-cyan trace core
-    sCtx.strokeStyle = maxAmp > 0.015 ? '#d4fff5' : '#6beed0';
-    sCtx.lineWidth = 1.85;
+    sCtx.strokeStyle = maxAmp > 0.015 ? '#e4fff8' : '#74f2d4';
+    sCtx.lineWidth = 1.9;
     traceFromBuffer(scope);
     sCtx.stroke();
     sCtx.restore();

@@ -72,6 +72,12 @@ const CONSTRAINT_ITERS = 14;
 const MAX_CABLE_Y = 1038;
 const SAFE_EQUILIBRIUM_Y = 1024;
 
+// Nano Banana 3 machined knurled gunmetal 3.5mm plug barrel sprite (128x128 RGBA, outerRadiusRatio 0.906)
+const PLUG_CAP_URL = './assets/nb3/plug-cap.webp';
+const PLUG_OUTER_RADIUS = 11.8;
+const PLUG_SPRITE_RADIUS_RATIO = 0.906;
+const PLUG_SPRITE_DRAW_DIAM = (PLUG_OUTER_RADIUS * 2) / PLUG_SPRITE_RADIUS_RATIO;
+
 const rgbCache = new Map<string, [number, number, number]>();
 
 /**
@@ -81,6 +87,56 @@ const rgbCache = new Map<string, [number, number, number]>();
 export class PatchCablePhysics {
   private ropes = new Map<string, RopeBody>();
   private elapsedPhase = 0;
+  private plugCapImg: HTMLImageElement | null = null;
+  private plugCapReady = false;
+  private plugCapLoadPromise: Promise<void> | null = null;
+
+  constructor() {
+    if (typeof Image !== 'undefined') {
+      void this.preloadAssets();
+    }
+  }
+
+  /**
+   * Preloads the photorealistic Nano Banana 3 machined 3.5mm plug cap sprite.
+   * Safe to call multiple times; never rejects (falls back cleanly to procedural vector barrel).
+   */
+  public preloadAssets(): Promise<void> {
+    if (this.plugCapLoadPromise) return this.plugCapLoadPromise;
+    if (typeof Image === 'undefined') {
+      this.plugCapLoadPromise = Promise.resolve();
+      return this.plugCapLoadPromise;
+    }
+
+    this.plugCapLoadPromise = new Promise<void>((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      this.plugCapImg = img;
+
+      const finishReady = () => {
+        this.plugCapReady = img.naturalWidth > 0 && img.naturalHeight > 0;
+        resolve();
+      };
+
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().then(finishReady, finishReady);
+        } else {
+          finishReady();
+        }
+      };
+      img.onerror = () => {
+        this.plugCapReady = false;
+        resolve();
+      };
+      img.src = PLUG_CAP_URL;
+
+      if (img.complete && img.naturalWidth > 0) {
+        finishReady();
+      }
+    });
+    return this.plugCapLoadPromise;
+  }
 
   public reset(): void {
     this.ropes.clear();
@@ -641,21 +697,21 @@ export class PatchCablePhysics {
       const sagDist = Math.max(droopY, excursion * 0.72);
 
       // Physical plug standoff arch + droop depth + lifted hand height while dragging
-      const standoff = Math.sin(u * Math.PI) * 11;
-      const dragLift = isDragging ? (0.28 + 0.72 * u * u) * 20 : 0;
-      const heightPx = 2.6 + standoff + Math.min(sagDist * 0.165, 22) + dragLift;
-      const depthNorm = clamp((heightPx - 2.6) / 34, 0, 1.25);
+      const standoff = Math.sin(u * Math.PI) * 12.5;
+      const dragLift = isDragging ? (0.30 + 0.70 * u * u) * 22 : 0;
+      const heightPx = 3.0 + standoff + Math.min(sagDist * 0.19, 25) + dragLift;
+      const depthNorm = clamp((heightPx - 3.0) / 36, 0, 1.28);
 
       depthSum += depthNorm;
       if (depthNorm > maxDepth) maxDepth = depthNorm;
 
-      // Upper-left studio key light casts shadows gently down and slightly right
-      const sx = heightPx * 0.42;
-      const sy = heightPx * 0.94;
+      // Soft warm overhead bench lamp slightly upper-left casts grounded downward-right shadows
+      const sx = heightPx * 0.36;
+      const sy = heightPx * 0.98;
       rope.shadowX[i] = n[i].x + sx;
       rope.shadowY[i] = Math.min(1068, n[i].y + sy);
-      rope.shadowOuterX[i] = n[i].x + sx * 1.15;
-      rope.shadowOuterY[i] = Math.min(1071, n[i].y + sy * 1.12);
+      rope.shadowOuterX[i] = n[i].x + sx * 1.16;
+      rope.shadowOuterY[i] = Math.min(1072, n[i].y + sy * 1.13);
     }
 
     rope.avgDepthNorm = depthSum / n.length;
@@ -763,16 +819,17 @@ export class PatchCablePhysics {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    const depth = clamp(rope.maxDepthNorm, 0, 1.2);
-    // Fast 2-pass feathered shadow (NO ctx.filter blur!):
-    // Deeper hanging bellies cast noticeably wider, softer penumbras onto the panels behind them.
-    ctx.strokeStyle = `rgba(3, 5, 9, ${(0.12 + depth * 0.035).toFixed(3)})`;
-    ctx.lineWidth = 15.5 + depth * 8.5;
+    const depth = clamp(rope.maxDepthNorm, 0, 1.25);
+    // Fast 2-pass feathered warm studio drop shadow (NO ctx.filter blur!):
+    // Slightly deeper/warmer penumbra & umbra so sagging braided cords float unmistakably
+    // over the photorealistic Nano Banana 3 anodized aluminum faceplates.
+    ctx.strokeStyle = `rgba(12, 8, 5, ${(0.165 + depth * 0.045).toFixed(3)})`;
+    ctx.lineWidth = 16.5 + depth * 9.5;
     this.traceCoordCurve(ctx, rope.shadowOuterX, rope.shadowOuterY);
     ctx.stroke();
 
-    ctx.strokeStyle = `rgba(3, 5, 9, ${(0.31 - depth * 0.045).toFixed(3)})`;
-    ctx.lineWidth = 9.4 + depth * 3.2;
+    ctx.strokeStyle = `rgba(8, 6, 4, ${(0.37 - depth * 0.045).toFixed(3)})`;
+    ctx.lineWidth = 10.0 + depth * 3.4;
     this.traceCoordCurve(ctx, rope.shadowX, rope.shadowY);
     ctx.stroke();
 
@@ -1184,13 +1241,80 @@ export class PatchCablePhysics {
       ctx.restore();
     }
 
-    // 3. Contact drop shadow right under the raised knurled barrel
+    // 3. Grounded warm contact drop shadow bolting the raised barrel onto the chrome/brass hex jack
     ctx.beginPath();
-    ctx.arc(x + 1.2, y + 2.2, 11.7, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(3, 5, 9, 0.48)';
+    ctx.arc(x + 1.0, y + 2.6, 13.4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(10, 7, 5, 0.24)';
     ctx.fill();
 
-    // 4. Outer metallic knurled gunmetal barrel
+    ctx.beginPath();
+    ctx.arc(x + 0.9, y + 2.2, 12.1, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(8, 6, 4, 0.56)';
+    ctx.fill();
+
+    // 4. Photorealistic Nano Banana 3 machined knurled gunmetal 3.5mm plug barrel
+    //    (with automatic graceful fallback to the procedural vector barrel while loading)
+    if (this.plugCapReady && this.plugCapImg) {
+      const halfDraw = PLUG_SPRITE_DRAW_DIAM * 0.5;
+      ctx.drawImage(
+        this.plugCapImg,
+        x - halfDraw,
+        y - halfDraw,
+        PLUG_SPRITE_DRAW_DIAM,
+        PLUG_SPRITE_DRAW_DIAM
+      );
+
+      // Subtle warm overhead bench-lamp rim sheen across the top-center knurled edge
+      ctx.beginPath();
+      ctx.arc(x, y, PLUG_OUTER_RADIUS - 0.5, -2.35, -0.80);
+      ctx.lineWidth = 1.05;
+      ctx.strokeStyle = 'rgba(255, 245, 226, 0.30)';
+      ctx.stroke();
+
+      // Precision colored anodized aluminum strain-relief collar ring seated inside the spun-chrome chamfer
+      // (preserves both the outer macro-knurled barrel, the gleaming chrome bevel at r~7.1..8.5,
+      // and the concentric lathe-turned dark gunmetal center cap at r~0..4.0!)
+      ctx.beginPath();
+      ctx.arc(x, y, 6.75, 0, Math.PI * 2);
+      ctx.lineWidth = 0.85;
+      ctx.strokeStyle = 'rgba(6, 8, 12, 0.78)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 5.45, 0, Math.PI * 2);
+      ctx.lineWidth = 2.35;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+
+      // Overhead warm specular arc + bottom shadow lip on the anodized color collar ring
+      ctx.beginPath();
+      ctx.arc(x, y, 5.45, -2.45, -0.68);
+      ctx.lineWidth = 1.15;
+      ctx.strokeStyle = 'rgba(255, 248, 232, 0.42)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 5.45, 0.52, 2.62);
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(8, 6, 4, 0.38)';
+      ctx.stroke();
+
+      // Crisp recessed inner seam framing the lathe-turned center cap
+      ctx.beginPath();
+      ctx.arc(x, y, 4.15, 0, Math.PI * 2);
+      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = 'rgba(5, 7, 10, 0.76)';
+      ctx.stroke();
+
+      // Subtle overhead studio highlight glint on the dark lathe-turned center cap
+      ctx.beginPath();
+      ctx.arc(x - 1.1, y - 1.4, 1.05, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 248, 236, 0.46)';
+      ctx.fill();
+      return;
+    }
+
+    // Fallback procedural vector barrel (identical machined appearance before sprite loads or in headless Node)
     const barrelGrad = ctx.createLinearGradient(x - 10, y - 10, x + 10, y + 10);
     barrelGrad.addColorStop(0, '#4c5564');
     barrelGrad.addColorStop(0.42, '#222730');
@@ -1296,20 +1420,20 @@ export class PatchCablePhysics {
     );
     const tipAngle = baseAngle + clamp(delta * 0.28, -0.34, 0.34);
 
-    // 1. Elevated drop shadow of the lifted floating plug + brass TRS shaft
+    // 1. Elevated warm studio drop shadow of the lifted floating plug + brass TRS shaft
     ctx.save();
-    ctx.translate(x + 9, y + 18);
+    ctx.translate(x + 8.5, y + 19.5);
     ctx.rotate(tipAngle);
     ctx.beginPath();
-    ctx.arc(0, 0, 12.6, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(3, 5, 9, 0.22)';
+    ctx.arc(0, 0, 13.4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(10, 7, 5, 0.26)';
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(8, 0);
-    ctx.lineTo(27, 0);
-    ctx.lineWidth = 6.8;
+    ctx.lineTo(27.5, 0);
+    ctx.lineWidth = 7.0;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(3, 5, 9, 0.24)';
+    ctx.strokeStyle = 'rgba(10, 7, 5, 0.28)';
     ctx.stroke();
     ctx.restore();
 
